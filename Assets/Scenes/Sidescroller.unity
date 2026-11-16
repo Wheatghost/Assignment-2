@@ -1755,9 +1755,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rb: {fileID: 0}
-  speed: 0
+  speed: 2
   accelTime: 0
-  maxSpeed: 3
+  maxSpeed: 10
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
