@@ -18,20 +18,27 @@ public class PlayerController : MonoBehaviour
     public float maxSpeed;
     public Vector2 playerInput = new Vector2();
 
+    //gravity stuff
+    float iJump;
+    public float aHeight;
+    public float aTime =1;
+    float gravity;
+    bool jump = false;
     // Start is called before the first frame update
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-
-        accelSpeed = maxSpeed / accelTime;
     }
 
     // Update is called once per frame
-    void Update()
+    void FixedUpdate()
     {
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
-        
+        accelSpeed = maxSpeed / accelTime;
+        gravity = -2 * aHeight / ((aTime) * (aTime));
+        iJump = 2 * aHeight / aTime;
+       
         if (Keyboard.current.dKey.isPressed)
         {
             if (playerInput.x < maxSpeed)
@@ -55,8 +62,18 @@ public class PlayerController : MonoBehaviour
         GetFacingDirection();
         MovementUpdate(playerInput);
         IsGrounded();
-        Debug.Log (IsGrounded());
-        Debug.Log(transform.position);
+
+        //gravity works but is weirdly slow
+        /*rb.linearVelocity += new Vector2 (0, gravity) *Time.deltaTime;*/
+        //jumping works but doesn't work consitently and also doesn't function in the expected way
+    }
+
+    void Update()
+    {
+        if (Keyboard.current.wKey.wasPressedThisFrame && IsGrounded() == true)
+        {
+            jump = true;
+        }
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -68,7 +85,19 @@ public class PlayerController : MonoBehaviour
         }
         rb.linearVelocity = Vector3.right * playerInput.x*maxSpeed;
         rb.linearVelocity = newVelocity;*/
-        rb.linearVelocity = Vector3.right * playerInput.x * maxSpeed;
+
+        //jumping and gravity work fine now but lateral movement no longer works
+
+        Vector2 currentVelocity = rb.linearVelocity;
+        currentVelocity.x =  playerInput.x * maxSpeed;
+        currentVelocity.y += gravity * Time.deltaTime;
+
+        if (jump)
+        {
+            currentVelocity.y += iJump;
+            jump = false;
+        }
+        rb.linearVelocity = currentVelocity;
     }
     public bool IsWalking()
     {
@@ -88,7 +117,7 @@ public class PlayerController : MonoBehaviour
 
     public FacingDirection GetFacingDirection()
     {
-        if(playerInput.x < 0)
+        if (playerInput.x < 0)
         {
             return FacingDirection.left;
         }
