@@ -1759,11 +1759,16 @@ MonoBehaviour:
     m_Bits: 64
   rb: {fileID: 0}
   speed: 2
-  accelTime: 0
+  accelTime: 1
   maxSpeed: 2.5
   playerInput: {x: 0, y: 0}
   aHeight: 11
   aTime: 2
+  maxVSpeed: -10
+  coyoteTime: 0.5
+  coyoteDelta: 0
+  coyote: 0
+  canJump: 0
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0

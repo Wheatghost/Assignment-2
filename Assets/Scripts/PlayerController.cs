@@ -24,6 +24,17 @@ public class PlayerController : MonoBehaviour
     public float aTime =1;
     float gravity;
     bool jump = false;
+
+    //Terminal Velocity
+    public float maxVSpeed;
+
+    //Coyote Time
+    public float coyoteTime;
+    public float coyoteDelta; //tracks the amount of time passed after a fall
+    public bool coyote; //Tracks if coyote time is in the allowed range
+    public bool canJump = true; //Tracks if the player has jumped yet so that you can't do multiple jumps because coyote time
+   
+
     // Start is called before the first frame update
     void Start()
     {
@@ -70,9 +81,30 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current.wKey.wasPressedThisFrame && IsGrounded() == true)
+        if (IsGrounded() == false)
+        {
+            coyoteDelta += Time.deltaTime;
+        }
+        else
+        {
+            canJump = true;
+            coyoteDelta = 0;
+        }
+
+        if (coyoteTime < coyoteDelta)
+        {
+            coyote = false;
+            canJump = false;
+        }
+        else
+        {
+            coyote = true;
+        }
+
+        if (Keyboard.current.wKey.wasPressedThisFrame  && coyote == true && canJump == true)
         {
             jump = true;
+            canJump = false;
         }
     }
 
@@ -91,6 +123,11 @@ public class PlayerController : MonoBehaviour
         Vector2 currentVelocity = rb.linearVelocity;
         currentVelocity.x =  playerInput.x * maxSpeed;
         currentVelocity.y += gravity * Time.deltaTime;
+
+        if (currentVelocity.y < maxVSpeed)
+        {
+            currentVelocity.y = maxVSpeed;
+        } 
 
         if (jump)
         {
@@ -112,7 +149,7 @@ public class PlayerController : MonoBehaviour
     }
     public bool IsGrounded()
     {
-        return Physics2D.Raycast(transform.position, Vector2.down, 1f, ground);
+        return Physics2D.Raycast(transform.position, Vector2.down, 0.9f, ground);
     }
 
     public FacingDirection GetFacingDirection()
