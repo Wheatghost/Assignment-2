@@ -1754,21 +1754,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 86a1ce42ea3e3dd44868493ae73ec06d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  canDash: 1
+  dashTime: 0
+  dashSpeed: 10
   ground:
     serializedVersion: 2
     m_Bits: 64
   rb: {fileID: 0}
   speed: 2
   accelTime: 1
-  maxSpeed: 2.5
+  maxSpeed: 4
+  decelerationTime: 0.5
   playerInput: {x: 0, y: 0}
+  groundDistance: 0.68
   aHeight: 11
   aTime: 2
   maxVSpeed: -10
-  coyoteTime: 0.5
+  coyoteTime: 0.1
   coyoteDelta: 0
-  coyote: 0
-  canJump: 0
+  canJump: 1
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0

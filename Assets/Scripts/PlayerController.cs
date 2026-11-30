@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class PlayerController : MonoBehaviour
 {
@@ -10,13 +11,28 @@ public class PlayerController : MonoBehaviour
     {
         left, right
     }
+
+    public enum MoveState
+    {
+        idle, walking, jumping, move
+    }
+    private MoveState currentState = MoveState.idle;
+    bool isDashing = false;
+    public bool canDash = true;
+    public float dashTime;
+    public float dashSpeed;
+
     public LayerMask ground;
     public Rigidbody2D rb;
     public int speed;
     public float accelTime;
     private float accelSpeed;
     public float maxSpeed;
+    public float decelerationTime;
     public Vector2 playerInput = new Vector2();
+    public float groundDistance;
+
+    FacingDirection lastDirection = FacingDirection.right;
 
     //gravity stuff
     float iJump;
@@ -31,7 +47,7 @@ public class PlayerController : MonoBehaviour
     //Coyote Time
     public float coyoteTime;
     public float coyoteDelta; //tracks the amount of time passed after a fall
-    public bool coyote; //Tracks if coyote time is in the allowed range
+    bool coyote; //Tracks if coyote time is in the allowed range
     public bool canJump = true; //Tracks if the player has jumped yet so that you can't do multiple jumps because coyote time
    
 
@@ -83,18 +99,22 @@ public class PlayerController : MonoBehaviour
     {
         if (IsGrounded() == false)
         {
+
             coyoteDelta += Time.deltaTime;
         }
         else
         {
-            canJump = true;
+            canDash = true;
             coyoteDelta = 0;
         }
 
         if (coyoteTime < coyoteDelta)
-        {
+        {  
             coyote = false;
-            canJump = false;
+            if (coyoteDelta > coyoteTime && !canJump)
+            {
+                canJump = true;
+            }
         }
         else
         {
@@ -106,35 +126,84 @@ public class PlayerController : MonoBehaviour
             jump = true;
             canJump = false;
         }
+
+        if (Keyboard.current.semicolonKey.wasPressedThisFrame && canDash)
+        {
+            isDashing = true;
+        }
     }
 
     private void MovementUpdate(Vector2 playerInput)
     {
         //Vector2 newVelocity = rb.linearVelocity;
-        /*if (playerInput.x!=0)
-        {
-            newVelocity += playerInput.x * Vector2.right * accelSpeed * Time.deltaTime;
-        }
-        rb.linearVelocity = Vector3.right * playerInput.x*maxSpeed;
-        rb.linearVelocity = newVelocity;*/
-
-        //jumping and gravity work fine now but lateral movement no longer works
-
         Vector2 currentVelocity = rb.linearVelocity;
-        currentVelocity.x =  playerInput.x * maxSpeed;
+        if (isDashing)
+        {
+            canDash = false;
+            currentVelocity = DashUpdate(currentVelocity);
+            isDashing = false;
+        }
+        else
+        {
+            currentVelocity = WalkUpdate(currentVelocity);
+        }
+        rb.linearVelocity = currentVelocity;
+    }
+
+    private Vector2 DashUpdate (Vector2 currentVelocity)
+    {
+        if (lastDirection == FacingDirection.right)
+        {
+            currentVelocity.x = dashSpeed;
+        }
+        else if (lastDirection == FacingDirection.left)
+        {
+            currentVelocity.x = -dashSpeed;
+        }
+        
+        return currentVelocity;
+    }
+
+    private Vector2 WalkUpdate(Vector2 currentVelocity)
+    {
+        if (playerInput.x != 0)
+        {
+            currentVelocity.x += playerInput.x * accelSpeed * Time.deltaTime;
+        }
+        else
+        {
+            //player is not pressing keys so slow down
+            float deltaX = Mathf.Sign(currentVelocity.x) * decelerationTime * Time.deltaTime;
+
+            if (Mathf.Abs(deltaX) > Mathf.Abs(currentVelocity.x))
+            {
+                currentVelocity.x = 0;
+            }
+            else
+            {
+                currentVelocity.x -= deltaX;
+            }
+        }
+
+        if (Mathf.Abs(currentVelocity.x) > maxSpeed)
+        {
+            currentVelocity.x = maxSpeed * Mathf.Sign(currentVelocity.x);
+        }
+
+        //currentVelocity.x =  playerInput.x * maxSpeed;
         currentVelocity.y += gravity * Time.deltaTime;
 
         if (currentVelocity.y < maxVSpeed)
         {
             currentVelocity.y = maxVSpeed;
-        } 
+        }
 
         if (jump)
         {
             currentVelocity.y += iJump;
             jump = false;
         }
-        rb.linearVelocity = currentVelocity;
+        return currentVelocity;
     }
     public bool IsWalking()
     {
@@ -149,18 +218,19 @@ public class PlayerController : MonoBehaviour
     }
     public bool IsGrounded()
     {
-        return Physics2D.Raycast(transform.position, Vector2.down, 0.9f, ground);
+        return Physics2D.Raycast(transform.position, Vector2.down, groundDistance, ground);
     }
 
     public FacingDirection GetFacingDirection()
     {
         if (playerInput.x < 0)
         {
-            return FacingDirection.left;
+            lastDirection = FacingDirection.left;
         }
-        else
+        else if (playerInput.x > 0)
         {
-            return FacingDirection.right;
+            lastDirection = FacingDirection.right;
         }
+        return lastDirection;
     }
 }
