@@ -1767,8 +1767,8 @@ MonoBehaviour:
   decelerationTime: 0.5
   playerInput: {x: 0, y: 0}
   groundDistance: 0.68
-  aHeight: 8
-  aTime: 2
+  aHeight: 3
+  aTime: 0.5
   slamScale: 1
   maxVSpeed: -10
   coyoteTime: 0.1
@@ -1868,7 +1868,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 1
+  m_GravityScale: 0
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
