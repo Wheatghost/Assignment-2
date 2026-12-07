@@ -67,6 +67,8 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        gravity = -2 * aHeight / (aTime * aTime);
+        iJump = 2 * aHeight / aTime;
     }
 
     // Update is called once per frame
@@ -75,9 +77,6 @@ public class PlayerController : MonoBehaviour
         //The input from the player needs to be determined and then passed in the to the MovementUpdate which should
         //manage the actual movement of the character.
         accelSpeed = maxSpeed / accelTime;
-        gravity = -2 * aHeight / ((aTime) * (aTime));
-        iJump = 2 * aHeight / aTime;
-
         if (Keyboard.current.dKey.isPressed)
         {
             if (playerInput.x < maxSpeed)
@@ -119,10 +118,6 @@ public class PlayerController : MonoBehaviour
         }
         GetFacingDirection();
         IsGrounded();
-
-        //gravity works but is weirdly slow
-        /*rb.linearVelocity += new Vector2 (0, gravity) *Time.deltaTime;*/
-        //jumping works but doesn't work consitently and also doesn't function in the expected way
     }
 
     void Update()
@@ -232,6 +227,7 @@ public class PlayerController : MonoBehaviour
         }
 
         //currentVelocity.x =  playerInput.x * maxSpeed;
+
         currentVelocity.y += gravity * Time.deltaTime;
 
         if (currentVelocity.y < maxVSpeed && slam == false)
@@ -252,7 +248,7 @@ public class PlayerController : MonoBehaviour
 
         if (chargeTrigger)
         {
-            currentVelocity.x += ChargeBoost(currentVelocity).x;
+            currentVelocity.x = ChargeBoost(currentVelocity).x;
             chargeTrigger = false;
         }
         return currentVelocity;
@@ -260,14 +256,14 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 ChargeBoost(Vector2 currentVelocity)
     {
-        if (lastDirection == FacingDirection.right)
+        /*if (lastDirection == FacingDirection.right)
         {
             currentVelocity.x -= chargeScalar * chargeTime;
         }
         else if (lastDirection == FacingDirection.left)
         {
             currentVelocity.x += chargeScalar * chargeTime;
-        }
+        }*/
         return currentVelocity;
     }
     public bool IsWalking()
