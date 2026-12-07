@@ -1767,12 +1767,15 @@ MonoBehaviour:
   decelerationTime: 0.5
   playerInput: {x: 0, y: 0}
   groundDistance: 0.68
-  aHeight: 11
+  aHeight: 8
   aTime: 2
+  slamScale: 1
   maxVSpeed: -10
   coyoteTime: 0.1
   coyoteDelta: 0
   canJump: 1
+  maxChargeTime: 4
+  chargeScalar: 1
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0

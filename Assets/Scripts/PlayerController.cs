@@ -41,6 +41,11 @@ public class PlayerController : MonoBehaviour
     float gravity;
     bool jump = false;
 
+    //Double Jump and slam
+    bool canDoubleJump;
+    bool slam;
+    public float slamScale;
+
     //Terminal Velocity
     public float maxVSpeed;
 
@@ -49,7 +54,14 @@ public class PlayerController : MonoBehaviour
     public float coyoteDelta; //tracks the amount of time passed after a fall
     bool coyote; //Tracks if coyote time is in the allowed range
     public bool canJump = true; //Tracks if the player has jumped yet so that you can't do multiple jumps because coyote time
-   
+
+    //drift
+    float chargeTime;
+    public float maxChargeTime;
+    public float chargeScalar;
+    bool boosted;
+    bool charge;
+    bool chargeTrigger;
 
     // Start is called before the first frame update
     void Start()
@@ -65,7 +77,7 @@ public class PlayerController : MonoBehaviour
         accelSpeed = maxSpeed / accelTime;
         gravity = -2 * aHeight / ((aTime) * (aTime));
         iJump = 2 * aHeight / aTime;
-       
+
         if (Keyboard.current.dKey.isPressed)
         {
             if (playerInput.x < maxSpeed)
@@ -78,7 +90,7 @@ public class PlayerController : MonoBehaviour
         {
             if (playerInput.x > maxSpeed * -1)
             {
-                playerInput.x= playerInput.x - speed;
+                playerInput.x = playerInput.x - speed;
             }
         }
         else
@@ -86,8 +98,26 @@ public class PlayerController : MonoBehaviour
             playerInput.x = 0;
         }
         IsWalking();
+
+        if (charge == true && (Keyboard.current.dKey.isPressed || Keyboard.current.aKey.isPressed))
+        {
+            chargeTrigger = true;
+            charge = false;
+        }
+        else if (Keyboard.current.dKey.isPressed && Keyboard.current.aKey.isPressed)
+        {
+            chargeTime += Time.deltaTime;
+            if (chargeTime > maxChargeTime)
+            {
+                chargeTime = maxChargeTime;
+            }
+            charge = true;
+        }
+        else
+        {   
+            MovementUpdate(playerInput);
+        }
         GetFacingDirection();
-        MovementUpdate(playerInput);
         IsGrounded();
 
         //gravity works but is weirdly slow
@@ -105,6 +135,7 @@ public class PlayerController : MonoBehaviour
         else
         {
             canDash = true;
+            slam = false;
             coyoteDelta = 0;
         }
 
@@ -114,6 +145,7 @@ public class PlayerController : MonoBehaviour
             if (coyoteDelta > coyoteTime && !canJump)
             {
                 canJump = true;
+                canDoubleJump = true;
             }
         }
         else
@@ -125,6 +157,15 @@ public class PlayerController : MonoBehaviour
         {
             jump = true;
             canJump = false;
+        }
+        else if (Keyboard.current.wKey.wasPressedThisFrame && canJump == true && canDoubleJump == true)
+        {
+            jump = true;
+            canDoubleJump = false;
+        }
+        else if (Keyboard.current.sKey.wasPressedThisFrame && IsGrounded() == false && canDoubleJump == false)
+        {
+            slam = true;
         }
 
         if (Keyboard.current.semicolonKey.wasPressedThisFrame && canDash)
@@ -193,7 +234,7 @@ public class PlayerController : MonoBehaviour
         //currentVelocity.x =  playerInput.x * maxSpeed;
         currentVelocity.y += gravity * Time.deltaTime;
 
-        if (currentVelocity.y < maxVSpeed)
+        if (currentVelocity.y < maxVSpeed && slam == false)
         {
             currentVelocity.y = maxVSpeed;
         }
@@ -202,6 +243,30 @@ public class PlayerController : MonoBehaviour
         {
             currentVelocity.y += iJump;
             jump = false;
+        }
+
+        if (slam)
+        {
+            currentVelocity.y -= slamScale;
+        }
+
+        if (chargeTrigger)
+        {
+            currentVelocity.x += ChargeBoost(currentVelocity).x;
+            chargeTrigger = false;
+        }
+        return currentVelocity;
+    }
+
+    private Vector2 ChargeBoost(Vector2 currentVelocity)
+    {
+        if (lastDirection == FacingDirection.right)
+        {
+            currentVelocity.x -= chargeScalar * chargeTime;
+        }
+        else if (lastDirection == FacingDirection.left)
+        {
+            currentVelocity.x += chargeScalar * chargeTime;
         }
         return currentVelocity;
     }
