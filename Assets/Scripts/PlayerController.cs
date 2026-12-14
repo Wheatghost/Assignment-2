@@ -17,8 +17,6 @@ public class PlayerController : MonoBehaviour
         idle, walking, jumping, move
     }
 
-    public float currentSpeed;
-
     private MoveState currentState = MoveState.idle;
     bool isDashing = false;
     public bool canDash = true;
@@ -195,12 +193,11 @@ public class PlayerController : MonoBehaviour
             currentVelocity = WalkUpdate(currentVelocity);
         }
         rb.linearVelocity = currentVelocity;
-        currentSpeed = currentVelocity.x;
     }
 
     public float GetCurrentSpeed()
     {
-        return currentSpeed;
+        return rb.linearVelocityX;
     }
 
     private Vector2 DashUpdate (Vector2 currentVelocity)

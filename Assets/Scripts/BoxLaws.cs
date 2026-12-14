@@ -8,8 +8,7 @@ public class BoxLaws : MonoBehaviour
     public PlayerController playerController;
     public float maxLifeSpan;
     float time;
-    public float mass;
-    float speed;
+    public float speed = 3;
     Rigidbody2D rb;
     void Start()
     {
@@ -24,32 +23,27 @@ public class BoxLaws : MonoBehaviour
         {
             Destroy(gameObject);
         }
-        //speed = PlayerController.GetCurrentSpeed();
-        speed = 10;
-        
+        //speed = playerController.playerInput.x;
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.collider.name == ("Player"))
         {
-            if (speed > mass)
-            {
-                Launch(speed);
-            }
+                Launch();   
         }
     }
-    private void Launch(float speed)
+    private void Launch()
     {
-        if (playerController.GetFacingDirection() == PlayerController.FacingDirection.left)
+        if (speed<=0)
         {
-            rb.linearVelocityX = -2 * speed;
+            rb.linearVelocityX = -4 * speed;
             rb.linearVelocityY = -5 * speed;
         }
         else
         {
-            rb.linearVelocityX = 2 * speed;
+            rb.linearVelocityX = 4 * speed;
             rb.linearVelocityY = 5 * speed;
-        }        
+        }
     }
 }
