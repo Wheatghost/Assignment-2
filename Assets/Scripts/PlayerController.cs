@@ -16,6 +16,9 @@ public class PlayerController : MonoBehaviour
     {
         idle, walking, jumping, move
     }
+
+    public float currentSpeed;
+
     private MoveState currentState = MoveState.idle;
     bool isDashing = false;
     public bool canDash = true;
@@ -24,7 +27,7 @@ public class PlayerController : MonoBehaviour
 
     public LayerMask ground;
     public Rigidbody2D rb;
-    public int speed;
+    public float speed;
     public float accelTime;
     private float accelSpeed;
     public float maxSpeed;
@@ -62,6 +65,9 @@ public class PlayerController : MonoBehaviour
     bool boosted;
     bool charge;
     bool chargeTrigger;
+
+    //Spawn Box
+    public GameObject box;
 
     // Start is called before the first frame update
     void Start()
@@ -167,6 +173,11 @@ public class PlayerController : MonoBehaviour
         {
             isDashing = true;
         }
+        
+        if (Keyboard.current.lKey.wasPressedThisFrame)
+        {
+            SpawnBox(transform.position);
+        }
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -184,6 +195,12 @@ public class PlayerController : MonoBehaviour
             currentVelocity = WalkUpdate(currentVelocity);
         }
         rb.linearVelocity = currentVelocity;
+        currentSpeed = currentVelocity.x;
+    }
+
+    public float GetCurrentSpeed()
+    {
+        return currentSpeed;
     }
 
     private Vector2 DashUpdate (Vector2 currentVelocity)
@@ -256,14 +273,14 @@ public class PlayerController : MonoBehaviour
 
     private Vector2 ChargeBoost(Vector2 currentVelocity)
     {
-        /*if (lastDirection == FacingDirection.right)
+        if (lastDirection == FacingDirection.right)
         {
             currentVelocity.x -= chargeScalar * chargeTime;
         }
         else if (lastDirection == FacingDirection.left)
         {
             currentVelocity.x += chargeScalar * chargeTime;
-        }*/
+        }
         return currentVelocity;
     }
     public bool IsWalking()
@@ -293,5 +310,19 @@ public class PlayerController : MonoBehaviour
             lastDirection = FacingDirection.right;
         }
         return lastDirection;
+    }
+
+    public void SpawnBox(Vector2 position)
+    {
+        if (lastDirection == FacingDirection.right)
+        {
+            position.x += 2;
+        }
+        else
+        {
+            position.x -= 2;
+        }
+            position.y += 0.4f;
+        GameObject newBox = Instantiate(box, position, transform.rotation);
     }
 }
